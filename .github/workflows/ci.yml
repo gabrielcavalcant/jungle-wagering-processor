@@ -20,6 +20,8 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      # Fails on high or critical vulnerabilities in the dependencies
+      - run: bun audit --audit-level=high
       - run: bun run typecheck
       - run: bun run test:unit
 

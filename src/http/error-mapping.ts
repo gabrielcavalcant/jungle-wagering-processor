@@ -6,6 +6,7 @@ import {
   IdempotencyConflictError,
   IdempotencyRaceError,
   ProviderForbiddenError,
+  ProviderUnauthenticatedError,
   TransactionNotFoundError,
   TransientInfrastructureError,
   WalletAlreadyExistsError,
@@ -42,6 +43,9 @@ export function mapError(error: unknown): ErrorBody {
   }
   if (error instanceof CurrencyMismatchError) {
     return { status: 400, code: error.code, message: error.message, retryable: false };
+  }
+  if (error instanceof ProviderUnauthenticatedError) {
+    return { status: 401, code: error.code, message: error.message, retryable: false };
   }
   if (error instanceof ProviderForbiddenError) {
     return { status: 403, code: error.code, message: error.message, retryable: false };

@@ -70,6 +70,14 @@ export class TransientInfrastructureError extends ApplicationError {
   }
 }
 
+/** AUTH_MODE=static-token and the request has no valid bearer token. */
+export class ProviderUnauthenticatedError extends ApplicationError {
+  readonly code = 'UNAUTHENTICATED';
+  constructor() {
+    super('Missing or invalid bearer token');
+  }
+}
+
 /** Provider authenticated as X but the payload claims providerId Y. */
 export class ProviderForbiddenError extends ApplicationError {
   readonly code = 'PROVIDER_FORBIDDEN';

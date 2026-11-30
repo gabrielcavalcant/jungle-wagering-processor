@@ -233,11 +233,13 @@ Todos terminam verificando `wallet.balance == Σ ledger` (+ encadeamento, + nenh
 
 **Carga** (`bun run test:load`, resultado em [`test/load/RESULTS.md`](test/load/RESULTS.md)). Num notebook i7-4500U (2C/4T) com cliente, 3 instâncias, PostgreSQL e LocalStack disputando a mesma CPU, 64 clientes e 30% do tráfego numa única wallet quente: **55–74 req/s entre rodadas, 0% de erro, p50 ≈ 0,2–0,3 s, p99 ≈ 9–12 s, reconciliação consistente em todas as wallets, outbox esvaziando em ~0,1 s após a carga.** A rodada mais recente (com leituras via entidades MikroORM) ficou no limite inferior: o ORM adiciona um pouco de custo de hidratação por leitura, e a máquina é compartilhada com o banco e o cliente de carga. A cauda é dominada pela fila de lock da wallet quente, que é o custo esperado do lock pessimista. Os números absolutos são um piso por causa do hardware; o resultado relevante é zero erro e zero divergência sob contenção. Uma otimização encontrada pelo próprio teste: marcar os eventos publicados em lote derrubou o tempo para esvaziar a outbox de 22,9 s para 0,1 s.
 
-## 11. Autenticação (não implementada, por decisão)
+## 11. Autenticação
 
-O enunciado dá zero pontos para auth e pede que ela não compita com o núcleo. **Ponto de extensão no código:** a porta `ProviderIdentityPort` (`src/application/ports.ts`), o adaptador `NoopProviderIdentity` e o `ProviderAuthGuard` (`src/http/auth.ts`), aplicados aos controllers de wallet e wagering. Health e métricas ficam abertos.
+O enunciado dá zero pontos para auth e pede que ela não compita com o núcleo, então o padrão continua sendo `AUTH_MODE=none`. **Ponto de extensão no código:** a porta `ProviderIdentityPort` (`src/application/ports.ts`), os adaptadores e o `ProviderAuthGuard` (`src/http/auth.ts`), aplicados aos controllers de wallet e wagering. Health e métricas ficam abertos (exponha-os só na rede interna).
 
-**Desenho que eu adotaria:**
+**Já implementado: `AUTH_MODE=static-token`.** Cada provedor recebe um token próprio (`PROVIDER_TOKENS="provider-a=<token>,provider-b=<token>"`, 32+ caracteres, por exemplo `openssl rand -hex 32`) e envia `Authorization: Bearer <token>`. Sem token ou com token desconhecido: `401 UNAUTHENTICATED`. Token de `provider-a` mandando `providerId: provider-b`: `403 PROVIDER_FORBIDDEN`. A comparação é por SHA-256 em tempo constante, e o serviço não sobe com modo desconhecido, sem tokens ou com token curto.
+
+**Desenho para produção com IdP (OIDC):**
 - **Keycloak** no compose, um realm `wagering`, **um client confidencial por provedor** com fluxo *client credentials* (máquina-para-máquina, sem usuário) e um claim `provider_id` via mapper.
 - Adaptador `OidcProviderIdentity`: valida o JWT (assinatura via JWKS em cache, `iss`, `aud`, `exp`) e devolve `provider_id`.
 - O guard já faz o vínculo identidade ↔ payload: autenticado como `provider-a` e mandando `providerId: provider-b` → `403 PROVIDER_FORBIDDEN`. O mesmo vale para a consulta `/providers/:providerId/...`.
