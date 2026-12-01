@@ -31,7 +31,7 @@
     "@nestjs/core": "11",
     "@nestjs/platform-express": "11",
     "@nestjs/swagger": "11",
-    "pino": "9",
+    "pino": "10",
     "prom-client": "15",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
