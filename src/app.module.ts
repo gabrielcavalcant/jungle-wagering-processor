@@ -19,7 +19,7 @@ import { SubmitWagerTransactionUseCase } from './application/submit-wager-transa
 import { TransactionProcessor } from './application/transaction-processor';
 import { CreateWalletUseCase, ReconcileWalletUseCase, WalletQueries } from './application/wallet.usecases';
 import { type AppConfig, CONFIG, loadConfig } from './config';
-import { NoopProviderIdentity, ProviderAuthGuard } from './http/auth';
+import { ProviderAuthGuard, providerIdentityFor } from './http/auth';
 import { OpsController, WageringController, WalletsController } from './http/controllers';
 import { HealthService, ORM } from './http/health.service';
 import { SqsGateway } from './infrastructure/messaging/sqs';
@@ -89,7 +89,7 @@ class BackgroundWorkers implements OnApplicationBootstrap, BeforeApplicationShut
     { provide: CLOCK, useValue: { now: () => new Date() } },
     { provide: ID_GENERATOR, useValue: { next: () => Bun.randomUUIDv7() } },
     { provide: METRICS, useClass: PromMetrics },
-    { provide: PROVIDER_IDENTITY, useClass: NoopProviderIdentity },
+    { provide: PROVIDER_IDENTITY, inject: [CONFIG], useFactory: (c: AppConfig) => providerIdentityFor(c) },
     ProviderAuthGuard,
     HealthService,
     TransactionProcessor,
@@ -109,6 +109,10 @@ export class AppModule implements NestModule {
         const header = req.header('x-correlation-id');
         req.correlationId = header && header.length <= 128 ? header : randomUUID();
         res.setHeader('x-correlation-id', req.correlationId);
+        // Security headers (JSON API + Swagger UI): no MIME sniffing, no framing, no referrer leak.
+        res.setHeader('x-content-type-options', 'nosniff');
+        res.setHeader('x-frame-options', 'DENY');
+        res.setHeader('referrer-policy', 'no-referrer');
         next();
       })
       .forRoutes('*');

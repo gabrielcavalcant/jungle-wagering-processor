@@ -1,3 +1,5 @@
+import { parseProviderTokens } from './http/auth';
+
 function int(name: string, fallback: number): number {
   const raw = process.env[name];
   if (raw === undefined || raw === '') return fallback;
@@ -73,6 +75,8 @@ export function loadConfig() {
       inboxHours: int('INBOX_RETENTION_HOURS', 15 * 24),
     },
     authMode: (process.env.AUTH_MODE ?? 'none') as 'none' | 'static-token',
+    /** AUTH_MODE=static-token: "provider-a=token-a,provider-b=token-b" (tokens of 32+ chars). */
+    providerTokens: parseProviderTokens(process.env.PROVIDER_TOKENS),
     /** Fault injection for crash tests ONLY. "after-commit-before-ack" kills the process at that point. */
     faultInjection: process.env.FAULT_INJECTION ?? '',
   };

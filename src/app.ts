@@ -10,6 +10,8 @@ import { NestPinoLogger } from './infrastructure/observability/logger';
 export async function createApp(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, { logger: new NestPinoLogger(), bufferLogs: true });
   app.useGlobalFilters(new ApiExceptionFilter());
+  // Express announces itself in X-Powered-By: no reason to tell attackers the stack.
+  (app.getHttpAdapter().getInstance() as { disable(setting: string): void }).disable('x-powered-by');
   // Swagger UI at /docs, raw contract at /docs/openapi.json (no authentication, like health).
   SwaggerModule.setup('docs', app, openApiDocument, {
     jsonDocumentUrl: 'docs/openapi.json',

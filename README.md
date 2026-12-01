@@ -275,6 +275,8 @@ Todas as variáveis têm valor padrão e estão em [`src/config.ts`](src/config.
 | `OUTBOX_LEASE_MS` | `15000` | lease de uma linha da outbox reivindicada por um publisher |
 | `OUTBOX_RETENTION_HOURS` / `INBOX_RETENTION_HOURS` | `168` / `360` | limpeza de outbox publicada / inbox processada (a inbox fica mais que os 14 dias de retenção máxima do SQS) |
 | `CONSUMER_ENABLED`, `OUTBOX_PUBLISHER_ENABLED`, `PENDING_REFERENCE_WORKER_ENABLED`, `RETENTION_ENABLED` | `true` | liga/desliga cada worker por instância |
+| `AUTH_MODE` | `none` | `static-token` exige `Authorization: Bearer` de cada provedor ([ARCHITECTURE §11](ARCHITECTURE.md#11-autenticação)) |
+| `PROVIDER_TOKENS` | — | com `static-token`: `provider-a=<token>,provider-b=<token>` (32+ caracteres cada) |
 | `FAULT_INJECTION` | — | `after-commit-before-ack` (**só para testes**: mata o processo entre o commit e o ack) |
 
 ## Estrutura do projeto
@@ -317,7 +319,7 @@ O domínio não depende de NestJS nem do ORM. A aplicação conversa com o mundo
 ## Limitações conhecidas
 
 - **Carteira "quente":** o throughput de uma única carteira é limitado pelo tempo de lock. Contenção vira espera (medida em `wagering_wallet_lock_wait_seconds`), não erro.
-- **Sem autenticação** e **sem ledger de partidas dobradas**: o primeiro é opcional, o segundo é diferencial opcional.
+- **Autenticação só por token estático** (`AUTH_MODE=static-token`, desligada por padrão) e **sem ledger de partidas dobradas**: OIDC fica como próximo passo; o ledger é diferencial opcional.
 - **`FAILED` é melhor esforço:** se o próprio banco está fora, a mensagem na DLQ é a trilha de auditoria.
 - **LocalStack fixado na 4.4**, porque as versões mais novas exigem token.
 
