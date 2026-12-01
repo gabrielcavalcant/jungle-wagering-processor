@@ -26,7 +26,7 @@
     "@aws-sdk/client-sqs": "3",
     "@mikro-orm/core": "6.6.17",
     "@mikro-orm/migrations": "6.6.17",
-    "@mikro-orm/postgresql": "6.6.17",
+    "@mikro-orm/postgresql": "7.2.13",
     "@nestjs/common": "11",
     "@nestjs/core": "11",
     "@nestjs/platform-express": "11",
