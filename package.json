@@ -29,7 +29,7 @@
     "@mikro-orm/postgresql": "6.6.17",
     "@nestjs/common": "11",
     "@nestjs/core": "11",
-    "@nestjs/platform-express": "11",
+    "@nestjs/platform-express": "12",
     "@nestjs/swagger": "11",
     "pino": "9",
     "prom-client": "15",
